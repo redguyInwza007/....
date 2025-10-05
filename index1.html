@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>mywork02</title>
+</head>
+<head></head>
+  <style>
+    body {
+      font-family: "Sarabun", sans-serif;
+      background: #f0f0f0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      flex-direction: column;
+    }
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      text-align: center;
+      width: 300px;
+    }
+    input {
+      padding: 8px;
+      width: 80%;
+      margin-bottom: 10px;
+    }
+    button {
+      padding: 8px 15px;
+      cursor: pointer;
+    }
+    .result {
+      margin-top: 15px;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>แปลตารางธาตุ</h2>
+    <input type="text" id="elementInput" placeholder="ใส่ชื่อธาตุหรือสัญลักษณ์...">
+    <button onclick="searchElement()">ค้นหา</button>
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    const elements = {
+  "H":  { name: "Hydrogen",      atomicNumber: 1,  melting: "-259.1°C",  boiling: "-252.9°C" },
+  "He": { name: "Helium",        atomicNumber: 2,  melting: "−272.2°C",  boiling: "−268.9°C" },
+  "Li": { name: "Lithium",       atomicNumber: 3,  melting: "180.5°C",    boiling: "1342°C" },
+  "Be": { name: "Beryllium",     atomicNumber: 4,  melting: "1287°C",     boiling: "2469°C" },
+  "B":  { name: "Boron",         atomicNumber: 5,  melting: "2075°C",     boiling: "4000°C (approx)" },
+  "C":  { name: "Carbon",        atomicNumber: 6,  melting: "≈ 3550°C (sublimes)", boiling: "sublimes (≈ 4027°C at 10^5 atm)" },
+  "N":  { name: "Nitrogen",      atomicNumber: 7,  melting: "-210.0°C",  boiling: "-195.8°C" },
+  "O":  { name: "Oxygen",        atomicNumber: 8,  melting: "-218.8°C",  boiling: "-183.0°C" },
+  "F":  { name: "Fluorine",      atomicNumber: 9,  melting: "-219.6°C",  boiling: "-188.1°C" },
+  "Ne": { name: "Neon",          atomicNumber: 10, melting: "-248.6°C",  boiling: "-246.1°C" },
+
+  "Na": { name: "Sodium",        atomicNumber: 11, melting: "97.72°C",    boiling: "883°C" },
+  "Mg": { name: "Magnesium",     atomicNumber: 12, melting: "650°C",      boiling: "1090°C" },
+  "Al": { name: "Aluminium",     atomicNumber: 13, melting: "660.3°C",    boiling: "2519°C" },
+  "Si": { name: "Silicon",       atomicNumber: 14, melting: "1414°C",     boiling: "2900°C (approx)" },
+  "P":  { name: "Phosphorus",    atomicNumber: 15, melting: "44.15°C (white P)", boiling: "280°C (white P)" },
+  "S":  { name: "Sulfur",        atomicNumber: 16, melting: "115.21°C",   boiling: "444.6°C" },
+  "Cl": { name: "Chlorine",      atomicNumber: 17, melting: "-101.5°C",  boiling: "-34.04°C" },
+  "Ar": { name: "Argon",         atomicNumber: 18, melting: "-189.3°C",  boiling: "-185.8°C" },
+
+  "K":  { name: "Potassium",     atomicNumber: 19, melting: "63.5°C",     boiling: "759°C" },
+  "Ca": { name: "Calcium",       atomicNumber: 20, melting: "842°C",      boiling: "1484°C" },
+
+  "Sc": { name: "Scandium",      atomicNumber: 21, melting: "1541°C",     boiling: "2836°C" },
+  "Ti": { name: "Titanium",      atomicNumber: 22, melting: "1668°C",     boiling: "3287°C" },
+  "V":  { name: "Vanadium",      atomicNumber: 23, melting: "1910°C",     boiling: "3407°C" },
+  "Cr": { name: "Chromium",      atomicNumber: 24, melting: "1907°C",     boiling: "2671°C" },
+  "Mn": { name: "Manganese",     atomicNumber: 25, melting: "1246°C",     boiling: "2061°C" },
+  "Fe": { name: "Iron",          atomicNumber: 26, melting: "1538°C",     boiling: "2862°C" },
+  "Co": { name: "Cobalt",        atomicNumber: 27, melting: "1495°C",     boiling: "2927°C" },
+  "Ni": { name: "Nickel",        atomicNumber: 28, melting: "1455°C",     boiling: "2913°C" },
+  "Cu": { name: "Copper",        atomicNumber: 29, melting: "1084.62°C", boiling: "2562°C" },
+  "Zn": { name: "Zinc",          atomicNumber: 30, melting: "419.53°C",   boiling: "907°C" },
+
+  "Ga": { name: "Gallium",       atomicNumber: 31, melting: "29.76°C",    boiling: "2204°C" },
+  "Ge": { name: "Germanium",     atomicNumber: 32, melting: "938.25°C",   boiling: "2833°C" },
+  "As": { name: "Arsenic",       atomicNumber: 33, melting: "≈ 614°C (sublimes)", boiling: "sublimes" },
+  "Se": { name: "Selenium",      atomicNumber: 34, melting: "217°C",      boiling: "685°C" },
+  "Br": { name: "Bromine",       atomicNumber: 35, melting: "-7.2°C",    boiling: "58.8°C" },
+  "Kr": { name: "Krypton",       atomicNumber: 36, melting: "-157.4°C",  boiling: "-153.4°C" },
+
+  "Rb": { name: "Rubidium",      atomicNumber: 37, melting: "39.3°C",     boiling: "688°C" },
+  "Sr": { name: "Strontium",     atomicNumber: 38, melting: "777°C",      boiling: "1382°C" },
+  "Y":  { name: "Yttrium",       atomicNumber: 39, melting: "1526°C",     boiling: "3338°C" },
+  "Zr": { name: "Zirconium",     atomicNumber: 40, melting: "1855°C",     boiling: "4409°C" },
+
+  "Nb": { name: "Niobium",       atomicNumber: 41, melting: "2477°C",     boiling: "4744°C" },
+  "Mo": { name: "Molybdenum",    atomicNumber: 42, melting: "2623°C",     boiling: "4639°C" },
+  "Tc": { name: "Technetium",    atomicNumber: 43, melting: "2157°C (approx)", boiling: "4265°C (approx)" },
+  "Ru": { name: "Ruthenium",     atomicNumber: 44, melting: "2334°C",     boiling: "4150°C" },
+  "Rh": { name: "Rhodium",       atomicNumber: 45, melting: "1964°C",     boiling: "3695°C" },
+  "Pd": { name: "Palladium",     atomicNumber: 46, melting: "1554.9°C",  boiling: "2963°C" },
+  "Ag": { name: "Silver",        atomicNumber: 47, melting: "961.78°C",  boiling: "2162°C" },
+  "Cd": { name: "Cadmium",       atomicNumber: 48, melting: "321.07°C",  boiling: "765°C" },
+
+  "In": { name: "Indium",        atomicNumber: 49, melting: "156.6°C",    boiling: "2080°C (approx)" },
+  "Sn": { name: "Tin",           atomicNumber: 50, melting: "231.93°C",  boiling: "2602°C" },
+  "Sb": { name: "Antimony",      atomicNumber: 51, melting: "630.63°C",  boiling: "1587°C" },
+  "Te": { name: "Tellurium",     atomicNumber: 52, melting: "449.5°C",    boiling: "988°C" },
+  "I":  { name: "Iodine",        atomicNumber: 53, melting: "113.7°C",    boiling: "184.3°C" },
+  "Xe": { name: "Xenon",         atomicNumber: 54, melting: "-111.8°C",  boiling: "-108.1°C" },
+
+  "Cs": { name: "Caesium",       atomicNumber: 55, melting: "28.44°C",    boiling: "671°C" },
+  "Ba": { name: "Barium",        atomicNumber: 56, melting: "727°C",      boiling: "1897°C" },
+
+  // Lanthanides (57-71)
+  "La": { name: "Lanthanum",     atomicNumber: 57, melting: "920°C",      boiling: "3464°C" },
+  "Ce": { name: "Cerium",        atomicNumber: 58, melting: "795°C",      boiling: "3443°C" },
+  "Pr": { name: "Praseodymium",  atomicNumber: 59, melting: "931°C",      boiling: "3290°C (approx)" },
+  "Nd": { name: "Neodymium",     atomicNumber: 60, melting: "1021°C",     boiling: "3074°C" },
+  "Pm": { name: "Promethium",    atomicNumber: 61, melting: "1042°C (approx)", boiling: "3000°C (approx)" }, // radioactive, approximate
+  "Sm": { name: "Samarium",      atomicNumber: 62, melting: "1072°C",     boiling: "1794°C (sublimes/approx)" },
+  "Eu": { name: "Europium",      atomicNumber: 63, melting: "822°C",      boiling: "1529°C" },
+  "Gd": { name: "Gadolinium",    atomicNumber: 64, melting: "1313°C",     boiling: "3273°C" },
+  "Tb": { name: "Terbium",       atomicNumber: 65, melting: "1356°C",     boiling: "3123°C (approx)" },
+  "Dy": { name: "Dysprosium",    atomicNumber: 66, melting: "1412°C",     boiling: "2567°C" },
+  "Ho": { name: "Holmium",       atomicNumber: 67, melting: "1474°C",     boiling: "2700°C (approx)" },
+  "Er": { name: "Erbium",        atomicNumber: 68, melting: "1529°C",     boiling: "2868°C" },
+  "Tm": { name: "Thulium",       atomicNumber: 69, melting: "1545°C",     boiling: "1950°C (approx)" },
+  "Yb": { name: "Ytterbium",     atomicNumber: 70, melting: "824°C",      boiling: "1196°C" },
+  "Lu": { name: "Lutetium",      atomicNumber: 71, melting: "1663°C",     boiling: "3402°C" },
+
+  // Transition after lanthanides
+  "Hf": { name: "Hafnium",       atomicNumber: 72, melting: "2233°C",     boiling: "4603°C" },
+  "Ta": { name: "Tantalum",      atomicNumber: 73, melting: "3017°C",     boiling: "5458°C" },
+  "W":  { name: "Tungsten",      atomicNumber: 74, melting: "3422°C",     boiling: "5555°C" },
+  "Re": { name: "Rhenium",       atomicNumber: 75, melting: "3186°C",     boiling: "5596°C" },
+  "Os": { name: "Osmium",        atomicNumber: 76, melting: "3033°C",     boiling: "5027°C" },
+  "Ir": { name: "Iridium",       atomicNumber: 77, melting: "2446°C",     boiling: "4428°C" },
+  "Pt": { name: "Platinum",      atomicNumber: 78, melting: "1768.3°C",  boiling: "3825°C" },
+  "Au": { name: "Gold",          atomicNumber: 79, melting: "1064.18°C", boiling: "2856°C" },
+  "Hg": { name: "Mercury",       atomicNumber: 80, melting: "-38.83°C",  boiling: "356.73°C" },
+
+  "Tl": { name: "Thallium",      atomicNumber: 81, melting: "304°C",      boiling: "1473°C" },
+  "Pb": { name: "Lead",          atomicNumber: 82, melting: "327.46°C",   boiling: "1749°C" },
+  "Bi": { name: "Bismuth",       atomicNumber: 83, melting: "271.4°C",    boiling: "1564°C" },
+  "Po": { name: "Polonium",      atomicNumber: 84, melting: "254°C (approx)", boiling: "962°C (approx)" }, // radioactive
+  "At": { name: "Astatine",      atomicNumber: 85, melting: "≈ 302°C (theoretical)", boiling: "≈ 337°C (theoretical)" }, // very uncertain
+  "Rn": { name: "Radon",         atomicNumber: 86, melting: "-71°C (approx)", boiling: "-61.7°C" },
+
+  // Actinides (87-103)
+  "Fr": { name: "Francium",      atomicNumber: 87, melting: "unknown (extremely rare)", boiling: "unknown" },
+  "Ra": { name: "Radium",        atomicNumber: 88, melting: "700°C (approx)", boiling: "1737°C (approx)" },
+  "Ac": { name: "Actinium",      atomicNumber: 89, melting: "1050°C (approx)", boiling: "3200°C (approx)" },
+  "Th": { name: "Thorium",       atomicNumber: 90, melting: "1750°C",     boiling: "4820°C" },
+  "Pa": { name: "Protactinium",  atomicNumber: 91, melting: "1572°C (approx)", boiling: "4000°C (approx)" },
+  "U":  { name: "Uranium",       atomicNumber: 92, melting: "1132°C",     boiling: "4131°C" },
+  "Np": { name: "Neptunium",     atomicNumber: 93, melting: "640°C (alpha phase)", boiling: "3900°C (approx)" },
+  "Pu": { name: "Plutonium",     atomicNumber: 94, melting: "640°C (approx, depends on allotrope)", boiling: "3228°C (approx)" },
+  "Am": { name: "Americium",     atomicNumber: 95, melting: "1176°C (approx)", boiling: "2607°C (approx)" },
+  "Cm": { name: "Curium",        atomicNumber: 96, melting: "1340°C (approx)", boiling: "3110°C (approx)" },
+  "Bk": { name: "Berkelium",     atomicNumber: 97, melting: "unknown",    boiling: "unknown" },
+  "Cf": { name: "Californium",   atomicNumber: 98, melting: "900°C (approx)", boiling: "unknown" },
+  "Es": { name: "Einsteinium",   atomicNumber: 99, melting: "860°C (approx)", boiling: "unknown" },
+  "Fm": { name: "Fermium",       atomicNumber: 100, melting: "unknown",   boiling: "unknown" },
+  "Md": { name: "Mendelevium",   atomicNumber: 101, melting: "unknown",   boiling: "unknown" },
+  "No": { name: "Nobelium",      atomicNumber: 102, melting: "unknown",   boiling: "unknown" },
+  "Lr": { name: "Lawrencium",    atomicNumber: 103, melting: "unknown",   boiling: "unknown" },
+
+  // Superheavy (104-118) — many have very uncertain or unmeasured values
+  "Rf": { name: "Rutherfordium", atomicNumber: 104, melting: "unknown", boiling: "unknown" },
+  "Db": { name: "Dubnium",       atomicNumber: 105, melting: "unknown", boiling: "unknown" },
+  "Sg": { name: "Seaborgium",    atomicNumber: 106, melting: "unknown", boiling: "unknown" },
+  "Bh": { name: "Bohrium",       atomicNumber: 107, melting: "unknown", boiling: "unknown" },
+  "Hs": { name: "Hassium",       atomicNumber: 108, melting: "unknown", boiling: "unknown" },
+  "Mt": { name: "Meitnerium",    atomicNumber: 109, melting: "unknown", boiling: "unknown" },
+  "Ds": { name: "Darmstadtium",  atomicNumber: 110, melting: "unknown", boiling: "unknown" },
+  "Rg": { name: "Roentgenium",   atomicNumber: 111, melting: "unknown", boiling: "unknown" },
+  "Cn": { name: "Copernicium",   atomicNumber: 112, melting: "≈ -50°C to 28°C (very uncertain)", boiling: "≈ 50°C to 120°C (very uncertain)" }, // experimental, liquid metal near RT
+  "Nh": { name: "Nihonium",      atomicNumber: 113, melting: "unknown", boiling: "unknown" },
+  "Fl": { name: "Flerovium",     atomicNumber: 114, melting: "unknown", boiling: "unknown" },
+  "Mc": { name: "Moscovium",     atomicNumber: 115, melting: "unknown", boiling: "unknown" },
+  "Lv": { name: "Livermorium",   atomicNumber: 116, melting: "unknown", boiling: "unknown" },
+  "Ts": { name: "Tennessine",    atomicNumber: 117, melting: "unknown", boiling: "unknown" },
+  "Og": { name: "Oganesson",     atomicNumber: 118, melting: "unknown", boiling: "unknown" },
+  "H2O": {
+    name: "Water (น้ำ)",
+    formula: "H₂O",
+    type: "compound",
+    melting: "0°C",
+    boiling: "100°C",
+    description: "ของเหลวสำคัญต่อสิ่งมีชีวิต ใช้ดื่ม ล้าง และเป็นตัวทำละลาย"
+  },
+  "O2": {
+    name: "Oxygen gas (ออกซิเจน)",
+    formula: "O₂",
+    type: "gas",
+    melting: "-218.8°C",
+    boiling: "-183.0°C",
+    description: "ก๊าซที่จำเป็นต่อการหายใจและการเผาไหม้"
+  },
+  "CO2": {
+    name: "Carbon dioxide (คาร์บอนไดออกไซด์)",
+    formula: "CO₂",
+    type: "gas",
+    melting: "-78.5°C (sublimes)",
+    boiling: "-78.5°C (sublimes)",
+    description: "เกิดจากการหายใจของสิ่งมีชีวิตและการเผาไหม้ ใช้ในเครื่องดื่มอัดลม"
+  },
+  "NH3": {
+    name: "Ammonia (แอมโมเนีย)",
+    formula: "NH₃",
+    type: "gas",
+    melting: "-77.7°C",
+    boiling: "-33.3°C",
+    description: "มีกลิ่นฉุน ใช้ทำปุ๋ยและผลิตสารเคมีอื่นๆ"
+  },
+  "CH4": {
+    name: "Methane (มีเทน)",
+    formula: "CH₄",
+    type: "gas",
+    melting: "-182.5°C",
+    boiling: "-161.5°C",
+    description: "เป็นก๊าซเชื้อเพลิงหลักในก๊าซธรรมชาติ"
+  },
+  "C6H12O6": {
+    name: "Glucose (กลูโคส)",
+    formula: "C₆H₁₂O₆",
+    type: "solid",
+    melting: "146°C (decomposes)",
+    boiling: "ไม่มี (สลายตัวก่อนเดือด)",
+    description: "น้ำตาลเชิงเดี่ยว ให้พลังงานกับสิ่งมีชีวิต"
+  },
+  "NaCl": {
+    name: "Sodium chloride (เกลือแกง)",
+    formula: "NaCl",
+    type: "solid",
+    melting: "801°C",
+    boiling: "1413°C",
+    description: "ใช้ปรุงอาหารและถนอมอาหาร"
+  },
+  "H2": {
+    name: "Hydrogen gas (ไฮโดรเจน)",
+    formula: "H₂",
+    type: "gas",
+    melting: "-259.1°C",
+    boiling: "-252.9°C",
+    description: "เบามากและติดไฟง่าย ใช้ในงานวิจัยและเชื้อเพลิง"
+  },
+  "N2": {
+    name: "Nitrogen gas (ไนโตรเจน)",
+    formula: "N₂",
+    type: "gas",
+    melting: "-210°C",
+    boiling: "-195.8°C",
+    description: "ก๊าซหลักในอากาศ (~78%) ใช้ทำความเย็นและในห้องแล็บ"
+  }
+      // เพิ่มธาตุอื่นๆ ได้เลย
+    };
+
+    function searchElement() {
+      const input = document.getElementById("elementInput").value.trim();
+      const resultDiv = document.getElementById("result");
+      const key = input.toUpperCase();
+
+      let found = elements[key];
+      if (!found) {
+        // ค้นหาด้วยชื่อภาษาอังกฤษก็ได้
+        found = Object.values(elements).find(el =>
+          el.name.toLowerCase().includes(input.toLowerCase())
+        );
+      }
+
+      if (found) {
+        resultDiv.innerHTML = `
+          <b>ชื่อ:</b> ${found.name}<br>
+          ${found.formula ? `<b>สูตรเคมี:</b> ${found.formula}<br>` : ""}
+          ${found.atomicNumber ? `<b>เลขอะตอม:</b> ${found.atomicNumber}<br>` : ""}
+          <b>จุดหลอมเหลว:</b> ${found.melting}<br>
+          <b>จุดเดือด:</b> ${found.boiling}<br>
+          ${found.description ? `<p>${found.description}</p>` : ""}
+        `;
+      } else {
+        resultDiv.innerHTML = "❌ ไม่พบข้อมูลธาตุหรือสารนี้ในระบบ";
+      }
+    }
+  </script>
+</body>
+</html>
